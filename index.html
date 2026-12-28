@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>마이너 매뉴얼 스튜디오 (@minor.manual)</title>
+
+  <!-- Progressive enhancement Korean webfonts (CSS only, never blocks rendering or JS) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Dongle:wght@400;700&family=Gaegu:wght@400;700&family=Gowun+Batang:wght@400;700&family=Hi+Melody&family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;900&family=Song+Myung&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #0b0b0d;
+      --panel: #131317;
+      --panel-2: #1a1a20;
+      --panel-3: #22222a;
+      --border: #2a2a33;
+      --border-strong: #3b3b47;
+      --text: #f4f4f6;
+      --muted: #9a9aa6;
+      --muted-2: #6d6d79;
+      --accent: #D4FF3D;
+      --accent-dark: #111113;
+      --danger: #ff5566;
+      --ok: #38e58c;
+      --font-ui: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      min-height: 100%;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #2e2e37; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #434352; }
+
+    /* ============================================================
+       1. PASSWORD LOCK SCREEN (Zero dependencies, binds FIRST)
+       ============================================================ */
+    #lockScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: #0e0e11;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 30px 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    #lockScreen.hidden {
+      display: none !important;
+    }
+
+    .lock-card {
+      width: 100%;
+      max-width: 390px;
+      background: #16161b;
+      border: 1px solid #2b2b35;
+      border-radius: 24px;
+      padding: 32px 26px 28px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+    }
+
+    .lock-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--muted-2);
+      border-bottom: 1px dashed #2f2f39;
+      padding-bottom: 12px;
+      margin-bottom: 24px;
+    }
+
+    .lock-icon-wrap {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #111113;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+      box-shadow: 0 0 28px rgba(212, 255, 61, 0.24);
+    }
+
+    .lock-title {
+      margin: 0;
+      text-align: center;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .lock-sub {
+      margin: 6px 0 22px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pw-field {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .pw-input {
+      width: 100%;
+      padding: 13px 46px 13px 16px;
+      background: #0d0d10;
+      border: 1px solid #2f2f39;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-align: center;
+      color: #fff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .pw-input::placeholder {
+      letter-spacing: normal;
+      font-weight: 500;
+      color: #666672;
+    }
+
+    .pw-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(212, 255, 61, 0.14);
+    }
+
+    .pw-toggle {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+    }
+
+    .pw-toggle:hover {
+      background: rgba(255,255,255,0.06);
+      color: #fff;
+    }
+
+    .lock-error {
+      display: none;
+      margin: 0 0 12px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(255, 85, 102, 0.12);
+      border: 1px solid rgba(255, 85, 102, 0.32);
+      color: #ff949e;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    .lock-error.show {
+      display: block;
+    }
+
+    .lock-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #111113;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: -0.01em;
+    }
+
+    .lock-btn:hover { filter: brightness(0.95); }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    .shake { animation: shake 0.34s ease; }
+
+    /* ============================================================
+       2. STUDIO SHELL & HEADER
+       ============================================================ */
+    #studioApp {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    #studioApp.hidden {
+      display: none !important;
+    }
+
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(11, 11, 13, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      background: var(--accent);
+      color: #111113;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      padding: 5px 10px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-handle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-left: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--panel-3); border-color: #505060; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111113;
+      font-weight: 900;
+    }
+    .btn-accent:hover { background: #c5f02d; border-color: #c5f02d; }
+
+    .btn-white {
+      background: #f5f5f7;
+      border-color: #f5f5f7;
+      color: #111113;
+      font-weight: 900;
+    }
+    .btn-white:hover { background: #e2e2e8; border-color: #e2e2e8; }
+
+    .btn-ghost-danger {
+      color: var(--muted);
+      border-color: var(--border);
+      background: var(--panel);
+    }
+    .btn-ghost-danger:hover {
+      color: #ff949e;
+      border-color: rgba(255, 85, 102, 0.45);
+      background: rgba(255, 85, 102, 0.1);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 9px;
+    }
+
+    /* ============================================================
+       3. SPLIT WORKSPACE
+       ============================================================ */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .sidebar {
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      min-height: calc(100vh - 57px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-tabs {
+      position: sticky;
+      top: 57px;
+      z-index: 20;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px;
+      gap: 5px;
+    }
+
+    .tab-btn {
+      padding: 9px 4px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      transition: all 0.14s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--panel-2); }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111113;
+      font-weight: 900;
+    }
+
+    .sidebar-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tab-pane.active {
+      display: flex;
+    }
+
+    .card-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .box-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0;
+    }
+
+    .badge-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(212, 255, 61, 0.14);
+      color: var(--accent);
+      border: 1px solid rgba(212, 255, 61, 0.3);
+      white-space: nowrap;
+    }
+
+    .badge-pill.warn {
+      background: rgba(255, 190, 60, 0.14);
+      color: #ffd166;
+      border-color: rgba(255, 190, 60, 0.3);
+    }
+
+    .badge-pill.ok {
+      background: rgba(56, 229, 140, 0.12);
+      color: var(--ok);
+      border-color: rgba(56, 229, 140, 0.3);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    .input, .textarea {
+      width: 100%;
+      background: #0d0d10;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12.5px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    .input:focus, .textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .input.mono {
+      font-family: var(--font-mono);
+      letter-spacing: 0.03em;
+    }
+
+    .textarea {
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .textarea.mono {
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #d6d6de;
+      background: #0d0d10;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .prompt-preview {
+      background: #0c0c0f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: #b7b7c4;
+      white-space: pre-wrap;
+      line-height: 1.5;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .chip-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: #0d0d10;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+    .chip-btn:hover { border-color: #4f4f5e; color: #fff; }
+    .chip-btn.active {
+      background: #f4f4f6;
+      border-color: #f4f4f6;
+      color: #111113;
+      font-weight: 900;
+    }
+    .chip-btn.accent-active.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #111113;
+    }
+
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 2px solid rgba(255,255,255,0.18);
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+    .swatch:hover { transform: scale(1.08); }
+    .swatch.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px #131317, 0 0 0 4px var(--accent);
+    }
+
+    .color-picker-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .color-picker-inline input[type="color"] {
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: transparent;
+      padding: 1px;
+      cursor: pointer;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .slider-val {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: #e6e6ec;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .item-card {
+      background: #0f0f13;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .item-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    /* Photo Dropzone & Thumbnails */
+    .dropzone {
+      border: 2px dashed #343440;
+      border-radius: 14px;
+      background: #0d0d10;
+      padding: 18px 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(212, 255, 61, 0.05);
+    }
+    .dropzone-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fff;
+      margin: 0 0 3px;
+    }
+    .dropzone-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .thumb-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .thumb-item {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #0c0c0f;
+      cursor: pointer;
+    }
+    .thumb-item:hover { border-color: #6b6b7d; }
+    .thumb-item.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(212, 255, 61, 0.28);
+    }
+    .thumb-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .thumb-badges {
+      position: absolute;
+      left: 4px;
+      bottom: 4px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      pointer-events: none;
+    }
+    .thumb-badge {
+      background: rgba(12, 12, 14, 0.86);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(212, 255, 61, 0.4);
+    }
+    .thumb-del {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      font-size: 12px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .thumb-del:hover { background: var(--danger); }
+
+    /* Inline mini slide switcher inside editor */
+    .mini-slide-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+    .mini-slide-btn {
+      padding: 6px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0d0d10;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+    .mini-slide-btn.active {
+      background: #f4f4f6;
+      border-color: #f4f4f6;
+      color: #111113;
+    }
+
+    /* ============================================================
+       4. RIGHT LIVE PREVIEW STAGE
+       ============================================================ */
+    .stage {
+      position: sticky;
+      top: 57px;
+      min-height: calc(100vh - 57px);
+      padding: 20px 24px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+    }
+
+    .slide-bar {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 6px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+    }
+
+    .slide-tab {
+      padding: 9px 4px;
+      border: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 800;
+      transition: all 0.14s ease;
+    }
+    .slide-tab:hover { color: #fff; background: var(--panel-2); }
+    .slide-tab.active {
+      background: #f4f4f6;
+      color: #111113;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #previewCanvas {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 4 / 5;
+      height: auto;
+      display: block;
+      border-radius: 16px;
+      background: #141417;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(20, 20, 24, 0.88);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+    }
+    .nav-arrow:hover { background: var(--panel-3); border-color: var(--accent); color: var(--accent); }
+    .nav-arrow.prev { left: 0; }
+    .nav-arrow.next { right: 0; }
+
+    .stage-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .stage-meta .dot-ok { color: var(--ok); }
+
+    .inline-err {
+      font-size: 11.5px;
+      color: #ff949e;
+      background: rgba(255, 85, 102, 0.12);
+      border: 1px solid rgba(255, 85, 102, 0.3);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: none;
+    }
+    .inline-err.show { display: block; }
+
+    .export-action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* ============================================================
+       5. TOAST NOTIFICATION (No alert/confirm)
+       ============================================================ */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      background: #f5f5f7;
+      color: #111113;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      z-index: 10000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+    #toast.error { background: #ff4d5e; color: #fff; }
+
+    @media (max-width: 960px) {
+      .workspace { grid-template-columns: 1fr; }
+      .stage {
+        position: static;
+        min-height: auto;
+        order: -1;
+        border-bottom: 1px solid var(--border);
+        padding: 16px;
+      }
+      .sidebar { border-right: 0; min-height: auto; }
+      .sidebar-tabs { position: static; }
+      .nav-arrow.prev { left: 4px; }
+      .nav-arrow.next { right: 4px; }
+      #previewCanvas { max-width: 360px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       1. PASSWORD LOCK SCREEN
+       ============================================================ -->
+  <div id="lockScreen" role="dialog" aria-modal="true" aria-label="스튜디오 비밀번호 잠금">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-top-meta">
+        <span>MINOR.MANUAL // PRIVATE</span>
+        <span>@MINOR.MANUAL</span>
+      </div>
+
+      <div class="lock-icon-wrap" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </div>
+
+      <h1 class="lock-title">minor.manual Studio</h1>
+      <p class="lock-sub">비밀번호를 입력해 스튜디오를 열어주세요.</p>
+
+      <form id="lockForm" autocomplete="off">
+        <div class="pw-field">
+          <input
+            id="lockInput"
+            class="pw-input"
+            type="password"
+            placeholder="비밀번호 입력"
+            autocomplete="off"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="done"
+          />
+          <button type="button" id="pwToggleBtn" class="pw-toggle" title="비밀번호 보기/숨기기" aria-label="비밀번호 보기/숨기기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </button>
+        </div>
+
+        <p id="lockError" class="lock-error" role="alert"></p>
+
+        <button type="submit" id="lockSubmitBtn" class="lock-btn">스튜디오 열기</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       2. MAIN STUDIO APP
+       ============================================================ -->
+  <div id="studioApp" class="hidden">
+
+    <!-- Top Header -->
+    <header class="studio-header">
+      <div class="brand-group">
+        <span class="brand-badge">minor.manual</span>
+        <span class="brand-title">카드뉴스 스튜디오<span class="brand-handle">@minor.manual</span></span>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btnCopyPromptTop" class="btn">📋 AI 프롬프트 복사</button>
+        <button type="button" id="btnExportOneTop" class="btn">💾 현재 1장 PNG</button>
+        <button type="button" id="btnExportZipTop" class="btn btn-accent">📦 5장 ZIP 저장</button>
+        <button type="button" id="btnLock" class="btn btn-ghost-danger" title="스튜디오 잠금">🔒 잠금</button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+
+      <!-- Left Control Panel (4 Crisp Tabs) -->
+      <aside class="sidebar">
+        <nav class="sidebar-tabs" aria-label="스튜디오 메뉴">
+          <button type="button" class="tab-btn active" data-tab="content">원고/JSON</button>
+          <button type="button" class="tab-btn" data-tab="design">디자인/폰트</button>
+          <button type="button" class="tab-btn" data-tab="photo">사진 보관함</button>
+          <button type="button" class="tab-btn" data-tab="export">보내기/프롬프트</button>
+        </nav>
+
+        <div class="sidebar-body">
+
+          <!-- TAB 1: 원고/JSON -->
+          <section class="tab-pane active" id="pane-content">
+            <!-- Header Metadata -->
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">상단 헤더 메타데이터 (전 슬라이드 통일)</h2>
+                <span class="badge-pill" id="headerPreviewBadge">001 · PSYCHOLOGY</span>
+              </div>
+              <div class="grid-2">
+                <div>
+                  <label class="field-label" for="inputFileNo">호수 (fileNo)</label>
+                  <input id="inputFileNo" class="input mono" type="text" placeholder="001" />
+                </div>
+                <div>
+                  <label class="field-label" for="inputCategory">우측 상단 영문 카테고리</label>
+                  <input id="inputCategory" class="input mono" type="text" placeholder="PSYCHOLOGY" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Per-Slide Editor -->
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">슬라이드별 텍스트 편집</h2>
+                <span class="badge-pill" id="editSlideBadge">01 표지</span>
+              </div>
+              <div class="mini-slide-tabs" id="miniSlideTabs"></div>
+              <div id="slideEditorFields" style="display:flex;flex-direction:column;gap:10px;"></div>
+            </div>
+
+            <!-- JSON One-Click Import -->
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">⚡ JSON 원클릭 불러오기</h2>
+                <button type="button" id="btnResetSample" class="btn btn-sm">기본 샘플 복원</button>
+              </div>
+              <textarea id="jsonInput" class="textarea mono" rows="6" placeholder='여기에 AI가 출력한 JSON (```json 포함 가능)을 붙여넣으세요.'></textarea>
+              <p id="jsonError" class="inline-err"></p>
+              <label class="check-row">
+                <input type="checkbox" id="chkAutoRandom" checked />
+                <span>JSON 불러올 때 사진 자동 랜덤 배정</span>
+              </label>
+              <button type="button" id="btnImportJson" class="btn btn-white" style="width:100%;">⚡ JSON 원클릭 불러오기</button>
+            </div>
+
+            <!-- Instagram Caption -->
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">📝 인스타 캡션 미리보기</h2>
+                <button type="button" id="btnCopyCaption" class="btn btn-sm">📋 캡션 복사</button>
+              </div>
+              <textarea id="captionInput" class="textarea" rows="6" placeholder="인스타그램 캡션과 해시태그"></textarea>
+            </div>
+          </section>
+
+          <!-- TAB 2: 디자인/폰트 -->
+          <section class="tab-pane" id="pane-design">
+            <!-- Cover Style Controls -->
+            <div class="card-box">
+              <h2 class="box-title">01 표지 타이포 & 컬러</h2>
+
+              <div>
+                <label class="field-label">표지 제목 폰트 (8종)</label>
+                <div class="grid-4" id="coverFontGrid"></div>
+              </div>
+
+              <div>
+                <div class="box-head" style="margin-bottom:6px;">
+                  <label class="field-label" style="margin:0;">표지 제목 컬러 (10색 + 커스텀)</label>
+                  <label class="color-picker-inline">
+                    <span>직접 선택</span>
+                    <input type="color" id="coverColorPicker" value="#D4FF3D" />
+                  </label>
+                </div>
+                <div class="swatch-grid" id="coverSwatches"></div>
+              </div>
+
+              <div class="box-head">
+                <label class="field-label" style="margin:0;">표지 부제 컬러</label>
+                <label class="color-picker-inline">
+                  <span id="coverSubColorHex">#F4F4F6</span>
+                  <input type="color" id="coverSubColorPicker" value="#F4F4F6" />
+                </label>
+              </div>
+
+              <div class="grid-2">
+                <div class="slider-row">
+                  <div class="slider-head"><span>제목 크기</span><span class="slider-val" id="valCoverTitleSize">112px</span></div>
+                  <input type="range" id="rngCoverTitleSize" min="58" max="152" value="112" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>부제 크기</span><span class="slider-val" id="valCoverSubSize">34px</span></div>
+                  <input type="range" id="rngCoverSubSize" min="22" max="54" value="34" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div>
+                  <label class="field-label">세로 위치</label>
+                  <div class="grid-3" id="coverPosGrid"></div>
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>세로 미세 조정</span><span class="slider-val" id="valCoverYOffset">0px</span></div>
+                  <input type="range" id="rngCoverYOffset" min="-200" max="200" value="0" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <label class="check-row" style="justify-content:center;font-size:11.5px;">
+                  <input type="checkbox" id="chkCoverShadow" checked />
+                  <span>텍스트 그림자</span>
+                </label>
+                <label class="check-row" style="justify-content:center;font-size:11.5px;">
+                  <input type="checkbox" id="chkCoverOutline" />
+                  <span>텍스트 외곽선</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Body mag.tuff Style Controls -->
+            <div class="card-box">
+              <h2 class="box-title">02~05 본문 (mag.tuff 무드)</h2>
+
+              <div class="grid-2">
+                <div class="slider-row">
+                  <div class="slider-head"><span>박스 소제목 크기</span><span class="slider-val" id="valBodyHeadSize">50px</span></div>
+                  <input type="range" id="rngBodyHeadSize" min="36" max="68" value="50" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>본문 항목 크기</span><span class="slider-val" id="valBodyItemSize">35px</span></div>
+                  <input type="range" id="rngBodyItemSize" min="26" max="48" value="35" />
+                </div>
+              </div>
+
+              <div class="grid-2">
+                <div class="slider-row">
+                  <div class="slider-head"><span>보조 설명 크기</span><span class="slider-val" id="valBodyDescSize">26px</span></div>
+                  <input type="range" id="rngBodyDescSize" min="20" max="38" value="26" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>본문 세로 오프셋</span><span class="slider-val" id="valBodyYOffset">0px</span></div>
+                  <input type="range" id="rngBodyYOffset" min="-120" max="120" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Automated Photo Tone Presets -->
+            <div class="card-box">
+              <h2 class="box-title">🎨 사진 자동 톤 보정 (전 슬라이드 공통)</h2>
+              <div class="grid-2" id="tonePresetGrid"></div>
+
+              <div class="slider-row">
+                <div class="slider-head"><span>어둠 (Dim)</span><span class="slider-val" id="valToneDim">44%</span></div>
+                <input type="range" id="rngToneDim" min="0" max="85" value="44" />
+              </div>
+              <div class="grid-2">
+                <div class="slider-row">
+                  <div class="slider-head"><span>채도 (Saturation)</span><span class="slider-val" id="valToneSat">72%</span></div>
+                  <input type="range" id="rngToneSat" min="0" max="150" value="72" />
+                </div>
+                <div class="slider-row">
+                  <div class="slider-head"><span>대비 (Contrast)</span><span class="slider-val" id="valToneCon">106%</span></div>
+                  <input type="range" id="rngToneCon" min="70" max="150" value="106" />
+                </div>
+              </div>
+              <div class="slider-row">
+                <div class="slider-head"><span>필름 그레인 (Grain)</span><span class="slider-val" id="valToneGrain">28%</span></div>
+                <input type="range" id="rngToneGrain" min="0" max="100" value="28" />
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: 사진 보관함 -->
+          <section class="tab-pane" id="pane-photo">
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">🗂️ 사진 보관함 <span id="poolCount" style="color:var(--accent);font-family:var(--font-mono);">(0)</span></h2>
+                <span class="badge-pill ok" id="storageBadge">확인 중...</span>
+              </div>
+
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="photoFileInput" accept="image/*" multiple hidden />
+                <p class="dropzone-title">+ 사진 추가 (드래그 & 드롭 또는 클릭)</p>
+                <p class="dropzone-sub">자동 4:5 중앙 크롭 · 썸네일 클릭 시 현재 슬라이드에 즉시 적용</p>
+              </div>
+
+              <div class="grid-2">
+                <button type="button" id="btnRandomAll" class="btn btn-accent btn-sm">🎲 랜덤 5장 자동 배정</button>
+                <button type="button" id="btnSwapCurrent" class="btn btn-sm">이 장만 사진 바꾸기</button>
+              </div>
+              <button type="button" id="btnClearAllPhotos" class="btn btn-ghost-danger btn-sm" style="width:100%;">전체 비우기</button>
+
+              <div class="thumb-grid" id="thumbGrid"></div>
+            </div>
+          </section>
+
+          <!-- TAB 4: 보내기/프롬프트 -->
+          <section class="tab-pane" id="pane-export">
+            <div class="card-box">
+              <h2 class="box-title">이미지 내보내기 (1080 × 1350px)</h2>
+              <p style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;">
+                미리보기와 <strong>1픽셀도 다르지 않은</strong> 동일한 캔버스 함수로 렌더링됩니다. ZIP은 외부 CDN 없이 순수 JS(CRC32 + STORE)로 즉시 생성됩니다.
+              </p>
+              <div class="export-action-stack">
+                <button type="button" id="btnExportOne" class="btn btn-white" style="width:100%;">💾 현재 1장 PNG 저장</button>
+                <button type="button" id="btnExportZip" class="btn btn-accent" style="width:100%;">📦 5장 ZIP 한 번에 저장</button>
+                <button type="button" id="btnCopyCaptionExport" class="btn" style="width:100%;">📋 캡션 복사</button>
+              </div>
+            </div>
+
+            <div class="card-box">
+              <div class="box-head">
+                <h2 class="box-title">🤖 올인원 AI 프롬프트</h2>
+                <button type="button" id="btnCopyPrompt" class="btn btn-accent btn-sm">📋 AI 프롬프트 복사</button>
+              </div>
+              <p style="margin:0;font-size:11.5px;color:var(--muted);line-height:1.5;">
+                제미나이에 붙여넣고 <strong>[주제]</strong>만 입력하면, <strong>5장 JSON(신뢰성 노트 포함) + 아이폰6 날것 감성 배경 사진 5장</strong>을 한 번에 생성합니다.
+              </p>
+              <div class="prompt-preview" id="promptPreview"></div>
+            </div>
+          </section>
+
+        </div>
+      </aside>
+
+      <!-- Right Live Preview Stage -->
+      <section class="stage" aria-label="카드뉴스 실시간 미리보기">
+        <div class="slide-bar" id="slideBar"></div>
+
+        <div class="canvas-stage">
+          <button type="button" class="nav-arrow prev" id="btnPrevSlide" title="이전 슬라이드" aria-label="이전 슬라이드">‹</button>
+          <canvas id="previewCanvas" width="1080" height="1350"></canvas>
+          <button type="button" class="nav-arrow next" id="btnNextSlide" title="다음 슬라이드" aria-label="다음 슬라이드">›</button>
+        </div>
+
+        <div class="stage-meta">
+          <span>NATIVE <strong>1080 × 1350px</strong> (4:5)</span>
+          <span>·</span>
+          <span class="dot-ok">● 미리보기 = 저장 PNG 100% 동일</span>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. PASSWORD LOCK SCREEN (ZERO DEPENDENCIES, BINDS FIRST)
+      // ============================================================
+      const _K = [320, 332, 356, 311, 362, 353, 362, 311];
+      const SESSION_KEY = 'minor_manual_unlocked_v4';
+      const STATE_KEY = 'minor_manual_state_v4';
+      const IDB_NAME = 'MinorManualLibraryV4';
+      const IDB_STORE = 'photos';
+      const SLIDE_LABELS = ['01 표지', '02 본문', '03 본문', '04 본문', '05 마무리'];
+
+      const lockScreen = document.getElementById('lockScreen');
+      const studioApp = document.getElementById('studioApp');
+      const lockForm = document.getElementById('lockForm');
+      const lockInput = document.getElementById('lockInput');
+      const lockError = document.getElementById('lockError');
+      const lockCard = document.getElementById('lockCard');
+      const pwToggleBtn = document.getElementById('pwToggleBtn');
+      const btnLock = document.getElementById('btnLock');
+
+      function safeSessionGet(k) {
+        try { return window.sessionStorage.getItem(k); } catch (e) { return null; }
+      }
+      function safeSessionSet(k, v) {
+        try { window.sessionStorage.setItem(k, v); } catch (e) {}
+      }
+      function safeSessionRemove(k) {
+        try { window.sessionStorage.removeItem(k); } catch (e) {}
+      }
+
+      let studioBooted = false;
+
+      function openStudio() {
+        lockScreen.classList.add('hidden');
+        studioApp.classList.remove('hidden');
+        if (!studioBooted) {
+          studioBooted = true;
+          try {
+            bootStudio();
+          } catch (err) {
+            console.error('Studio boot error:', err);
+          }
+        } else {
+          renderPreview();
+        }
+      }
+
+      function closeStudio() {
+        safeSessionRemove(SESSION_KEY);
+        lockInput.value = '';
+        lockError.textContent = '';
+        lockError.classList.remove('show');
+        studioApp.classList.add('hidden');
+        lockScreen.classList.remove('hidden');
+        setTimeout(function () { try { lockInput.focus(); } catch (e) {} }, 60);
+      }
+
+      pwToggleBtn.addEventListener('click', function () {
+        lockInput.type = lockInput.type === 'password' ? 'text' : 'password';
+        lockInput.focus();
+      });
+
+      function attemptUnlock() {
+        const val = lockInput.value.trim();
+        if (/[\uAC00-\uD7A3\u3131-\u318E]/.test(val)) {
+          lockError.textContent = '한글이 입력되었습니다. 영문 키보드로 전환 후 다시 입력해 주세요.';
+          lockError.classList.add('show');
+          lockCard.classList.remove('shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('shake');
+          lockInput.focus();
+          return;
+        }
+        const ok = val.length === _K.length && Array.from(val).every(function (ch, i) {
+          return ch.charCodeAt(0) * 3 + 11 === _K[i];
+        });
+        if (ok) {
+          lockError.classList.remove('show');
+          safeSessionSet(SESSION_KEY, '1');
+          openStudio();
+        } else {
+          lockError.textContent = '비밀번호가 일치하지 않습니다.';
+          lockError.classList.add('show');
+          lockCard.classList.remove('shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('shake');
+          lockInput.select();
+        }
+      }
+
+      lockForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        attemptUnlock();
+      });
+
+      lockInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          attemptUnlock();
+        }
+      });
+
+      btnLock.addEventListener('click', closeStudio);
+
+      // Immediate session check
+      if (safeSessionGet(SESSION_KEY) === '1') {
+        openStudio();
+      } else {
+        setTimeout(function () { try { lockInput.focus(); } catch (e) {} }, 80);
+      }
+
+      // ============================================================
+      // 2. HELPERS, PRESETS, FONTS & DEFAULT DATA
+      // ============================================================
+      function safeLocalGet(k) {
+        try { return window.localStorage.getItem(k); } catch (e) { return null; }
+      }
+      function safeLocalSet(k, v) {
+        try { window.localStorage.setItem(k, v); } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.toggle('error', Boolean(isError));
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+      }
+
+      function copyToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        ta.style.top = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      const COVER_FONTS = [
+        { id: 'Nanum Pen Script', label: '나눔펜', weight: 400, stack: '"Nanum Pen Script", "Noto Sans KR", sans-serif' },
+        { id: 'Gaegu', label: '개구쟁이', weight: 700, stack: '"Gaegu", "Noto Sans KR", sans-serif' },
+        { id: 'Hi Melody', label: '하이멜로디', weight: 400, stack: '"Hi Melody", "Noto Sans KR", sans-serif' },
+        { id: 'Dongle', label: '동글', weight: 700, stack: '"Dongle", "Noto Sans KR", sans-serif' },
+        { id: 'Gowun Batang', label: '고운바탕', weight: 700, stack: '"Gowun Batang", Georgia, serif' },
+        { id: 'Song Myung', label: '송명', weight: 400, stack: '"Song Myung", Georgia, serif' },
+        { id: 'Black Han Sans', label: '블랙한산스', weight: 400, stack: '"Black Han Sans", "Noto Sans KR", sans-serif' },
+        { id: 'Apple Gothic', label: '애플 고딕', weight: 900, stack: '"Apple SD Gothic Neo", "Noto Sans KR", -apple-system, sans-serif' }
+      ];
+
+      const COVER_SWATCHES = [
+        { name: '화이트', hex: '#FFFFFF' },
+        { name: '애시드 라임', hex: '#D4FF3D' },
+        { name: '버터', hex: '#FFE97D' },
+        { name: '아이스 블루', hex: '#8EC5FF' },
+        { name: '피치 코랄', hex: '#FF9B7A' },
+        { name: '라벤더', hex: '#C8B6FF' },
+        { name: '민트', hex: '#8EFFC1' },
+        { name: '크림', hex: '#F5F0E6' },
+        { name: '웜 그레이', hex: '#D6D3CD' },
+        { name: '블랙', hex: '#141414' }
+      ];
+
+      const TONE_PRESETS = [
+        { id: 'editorial', name: 'Editorial Dim', dim: 44, sat: 72, con: 106, grain: 28, vig: 38, tint: 'rgba(12,13,18,0.14)' },
+        { id: 'rawfilm', name: 'Raw Film', dim: 34, sat: 82, con: 108, grain: 52, vig: 44, tint: 'rgba(42,30,18,0.16)' },
+        { id: 'flash', name: 'Flash Raw', dim: 26, sat: 105, con: 120, grain: 40, vig: 30, tint: 'rgba(10,14,26,0.10)' },
+        { id: 'bw', name: 'Moody B&W', dim: 46, sat: 0, con: 116, grain: 46, vig: 52, tint: 'rgba(0,0,0,0.10)' }
+      ];
+
+      function getAllInOnePrompt() {
+        return `너는 인스타그램 일상 심리학·행동경제학 매거진 '@minor.manual'의 수석 에디터야.
+아래 [주제]를 바탕으로 5장 카드뉴스 JSON 원고와, 각 장의 배경으로 쓸 아이폰6 감성 사진 5장을 한 번에 생성해 줘.
+
+[1. JSON 작성 규칙]
+- 말투: 담백하면서도 팩폭이 살아있는 자연스러운 한국어.
+- JSON은 반드시 \`\`\`json ... \`\`\` 코드블록 안에 아래 스키마 그대로 출력해 줘.
+- 상단 좌측은 MINOR.MANUAL // fileNo, 우측은 영문 대문자 category + 페이지(1/5~5/5)로 자동 렌더링되니 category는 반드시 영문 대문자(예: "PSYCHOLOGY")로 작성해 줘.
+- 슬라이드 5(closing)에는 신뢰성을 높이는 핵심 개념 태그(refTags)와 차분한 고지 문구(trustNote)를 반드시 포함해 줘.
+
+[JSON 스키마]
+{
+  "fileNo": "001",
+  "category": "PSYCHOLOGY",
+  "slides": [
+    {
+      "type": "cover",
+      "title": "표지 제목\\n2~3줄\\n구성",
+      "subtitle": "호기심을 자극하는 한 줄 부제"
+    },
+    {
+      "type": "body",
+      "heading": "하이라이트 박스 소제목",
+      "lead": "짧은 1줄 상황 설명",
+      "points": [
+        { "title": "핵심 포인트 1", "desc": "쉬운 부연 설명" },
+        { "title": "핵심 포인트 2", "desc": "쉬운 부연 설명" }
+      ]
+    },
+    {
+      "type": "body",
+      "heading": "하이라이트 박스 소제목",
+      "lead": "짧은 1줄 상황 설명",
+      "points": [
+        { "title": "핵심 포인트 1", "desc": "쉬운 부연 설명" },
+        { "title": "핵심 포인트 2", "desc": "쉬운 부연 설명" }
+      ]
+    },
+    {
+      "type": "body",
+      "heading": "하이라이트 박스 소제목",
+      "lead": "짧은 1줄 상황 설명",
+      "points": [
+        { "title": "질문 또는 기준 1", "desc": "" },
+        { "title": "질문 또는 기준 2", "desc": "" },
+        { "title": "질문 또는 기준 3", "desc": "" }
+      ]
+    },
+    {
+      "type": "closing",
+      "heading": "마무리 하이라이트 제목",
+      "lead": "짧은 실천 가이드 한 줄",
+      "points": [
+        { "title": "실천 기준 1", "desc": "쉬운 부연 설명" },
+        { "title": "실천 기준 2", "desc": "쉬운 부연 설명" }
+      ],
+      "savePrompt": "저장해 두고 흔들릴 때 다시 꺼내 보기",
+      "refTags": "Concept 1 · Concept 2 · Concept 3",
+      "trustNote": "본 콘텐츠는 심리학·행동경제학의 핵심 개념을 일상의 언어로 재구성한 기록입니다. 의학적·임상적 진단이 아닌 참고용 해석입니다."
+    }
+  ],
+  "caption": "인스타그램 본문 캡션 + 해시태그"
+}
+
+[2. 배경 이미지 5장 동시 생성 규칙 (iPhone 6 감성)]
+위 JSON 출력이 끝난 뒤, 1번 표지용~5번 마무리용 배경 사진 5장을 순서대로 생성해 줘.
+1. 비율: 모든 이미지는 반드시 4:5 세로 비율.
+2. 텍스트 절대 금지: 이미지 안에 글자, 한글, 영어, 숫자, 로고, 말풍선, 워터마크를 절대 넣지 말 것.
+3. 완전 아이폰6 감성 (anti-AI): 매끈한 스튜디오 화보나 인위적인 AI 느낌 금지. 아이폰6 시절에 일상에서 무심하게 직접 찍은 날것의 스냅(slightly soft sharpness, natural ambient / dim room / dawn streetlight / flash, subtle digital noise & grain, imperfect everyday framing, zero glossy studio lighting)으로 생성.
+4. 인물 최소화 (얼굴 배제): 어질러진 침대, 협탁 위 스마트폰 불빛, 편의점 컵, 밤거리, 책상, 창문, 카페 테이블 같은 일상 공간과 오브제 위주. 불가피한 경우에만 얼굴이 가려진 감성적인 거울 셀카, 손, 뒷모습만 허용.
+5. 여백 확보: 위에 텍스트를 얹기 좋게 시선이 덜 복잡한 여백 구도로 촬영.
+6. 각 이미지 아래에 "1번 표지용" ~ "5번 마무리용"으로 짧게 표기.
+
+[주제]
+(여기에 심리학/행동경제학 주제를 입력하세요)`;
+      }
+
+      function getDefaultContent() {
+        return {
+          fileNo: '001',
+          category: 'PSYCHOLOGY',
+          slides: [
+            {
+              type: 'cover',
+              title: '새벽 2시에\n전남친한테 연락 오는\n진짜 심리',
+              subtitle: '그리워서가 아니라, 뇌가 고장 난 시간대입니다'
+            },
+            {
+              type: 'body',
+              heading: '전두엽이 퇴근한 새벽',
+              lead: '이성이 가장 약해지는 02:00 AM',
+              points: [
+                {
+                  title: '낮에 억눌렸던 충동 제어 필터가 수면 부족으로 느슨해짐',
+                  desc: '평소라면 보낼 일 없던 메시지를 아무 의심 없이 전송'
+                },
+                {
+                  title: '밤에는 감정을 과장해 해석하는 편도체 반응이 두드러짐',
+                  desc: "작은 외로움도 '운명적 그리움'으로 착각"
+                }
+              ]
+            },
+            {
+              type: 'body',
+              heading: '손실회피와 미화 효과',
+              lead: "사랑보다 '익숙함의 상실'이 먼저 찔린다",
+              points: [
+                {
+                  title: '손실회피 편향',
+                  desc: '새로 생길 만남의 가치보다 이미 잃은 관계의 아쉬움을 훨씬 크게 느낌'
+                },
+                {
+                  title: '장밋빛 회고(Rosy Retrospection)',
+                  desc: '싸웠던 기억은 깎이고 좋았던 장면만 선명하게 재생됨'
+                }
+              ]
+            },
+            {
+              type: 'body',
+              heading: '답장하기 전에 확인할 3가지',
+              lead: "그 사람의 '밤'을 내 '낮'으로 가져오지 않기",
+              points: [
+                { title: '이 연락이 낮 2시에 왔어도 흔들렸을까?', desc: '' },
+                { title: "내가 보고 싶은 건 '그 사람'일까, '그때의 나'일까?", desc: '' },
+                { title: '내일 아침 맑은 정신으로 읽어도 같은 감정이 들까?', desc: '' }
+              ]
+            },
+            {
+              type: 'closing',
+              heading: '새벽 2시, 흔들리지 않는 기준',
+              lead: '확인하고 싶다면 아침 9시까지 미뤄 두기',
+              points: [
+                {
+                  title: '읽지 않고 알림만 끄기',
+                  desc: '즉각 반응할수록 상대의 도파민 보상에 협조하는 셈'
+                },
+                {
+                  title: '감정은 밤에 커지고, 현실 감각은 아침에 돌아옵니다',
+                  desc: '저장해 두고 흔들릴 때 다시 꺼내 보기'
+                }
+              ],
+              savePrompt: '저장해 두고, 새벽에 또 흔들릴 때 다시 꺼내 보세요.',
+              refTags: 'Prefrontal Fatigue · Loss Aversion · Rosy Retrospection',
+              trustNote: '본 콘텐츠는 심리학·행동경제학의 핵심 개념을 일상의 언어로 재구성한 기록입니다. 의학적·임상적 진단이 아닌 참고용 해석입니다.'
+            }
+          ],
+          caption: `새벽 2시, 잊을 만하면 울리는 연락.\n그리워서가 아니라, 이성 브레이크가 꺼진 뇌가 만들어낸 야간 오류에 가깝습니다.\n\n답장하기 전에 딱 하나만 물어보세요.\n"이 연락이 낮 2시에 왔어도 흔들렸을까?"\n\n흔들릴 때 꺼내 보려면 저장해 두세요.\n\n#마이너매뉴얼 #심리학 #연애심리 #행동경제학 #일상심리 #손실회피`
+        };
+      }
+
+      function getDefaultState() {
+        return {
+          activeSlide: 0,
+          activeTab: 'content',
+          autoRandomOnJson: true,
+          content: getDefaultContent(),
+          style: {
+            coverFont: 'Nanum Pen Script',
+            coverColor: '#D4FF3D',
+            coverSubColor: '#F4F4F6',
+            coverTitleSize: 112,
+            coverSubSize: 34,
+            coverPos: 'center',
+            coverYOffset: 0,
+            coverShadow: true,
+            coverOutline: false,
+            bodyHeadSize: 50,
+            bodyItemSize: 35,
+            bodyDescSize: 26,
+            bodyYOffset: 0
+          },
+          tone: {
+            preset: 'editorial',
+            dim: 44,
+            sat: 72,
+            con: 106,
+            grain: 28,
+            vig: 38
+          },
+          slidePhotoIds: [null, null, null, null, null]
+        };
+      }
+
+      let state = getDefaultState();
+
+      function loadSavedState() {
+        try {
+          const raw = safeLocalGet(STATE_KEY);
+          if (!raw) return;
+          const p = JSON.parse(raw);
+          const def = getDefaultState();
+          state = {
+            ...def,
+            ...p,
+            content: p.content && Array.isArray(p.content.slides) && p.content.slides.length === 5 ? p.content : def.content,
+            style: { ...def.style, ...(p.style || {}) },
+            tone: { ...def.tone, ...(p.tone || {}) },
+            slidePhotoIds: Array.isArray(p.slidePhotoIds) && p.slidePhotoIds.length === 5 ? p.slidePhotoIds : def.slidePhotoIds
+          };
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try { safeLocalSet(STATE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      // ============================================================
+      // 3. PERSISTENT PHOTO LIBRARY (IndexedDB + In-Memory Fallback)
+      // ============================================================
+      let useIDB = false;
+      let dbHandle = null;
+      let photoLibrary = [];
+      const imgCache = new Map();
+
+      function updateStorageBadge() {
+        const badge = document.getElementById('storageBadge');
+        if (!badge) return;
+        if (useIDB) {
+          badge.textContent = 'IndexedDB 영구 저장';
+          badge.className = 'badge-pill ok';
+        } else {
+          badge.textContent = '메모리 임시 저장';
+          badge.className = 'badge-pill warn';
+        }
+      }
+
+      function initPhotoDB() {
+        return new Promise(function (resolve) {
+          try {
+            if (!window.indexedDB) {
+              useIDB = false;
+              updateStorageBadge();
+              resolve();
+              return;
+            }
+            const req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = function (e) {
+              dbHandle = e.target.result;
+              useIDB = true;
+              updateStorageBadge();
+              try {
+                const tx = dbHandle.transaction(IDB_STORE, 'readonly');
+                const getAll = tx.objectStore(IDB_STORE).getAll();
+                getAll.onsuccess = function () {
+                  photoLibrary = (getAll.result || []).sort(function (a, b) { return b.createdAt - a.createdAt; });
+                  preloadLibraryImages().then(function () {
+                    renderPhotoGrid();
+                    renderPreview();
+                    resolve();
+                  });
+                };
+                getAll.onerror = function () { resolve(); };
+              } catch (err) {
+                resolve();
+              }
+            };
+            req.onerror = function () {
+              useIDB = false;
+              updateStorageBadge();
+              resolve();
+            };
+          } catch (e) {
+            useIDB = false;
+            updateStorageBadge();
+            resolve();
+          }
+        });
+      }
+
+      function dbSavePhoto(rec) {
+        if (!useIDB || !dbHandle) return;
+        try {
+          const tx = dbHandle.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(rec);
+        } catch (e) {}
+      }
+
+      function dbRemovePhoto(id) {
+        if (!useIDB || !dbHandle) return;
+        try {
+          const tx = dbHandle.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(id);
+        } catch (e) {}
+      }
+
+      function dbClearAll() {
+        if (!useIDB || !dbHandle) return;
+        try {
+          const tx = dbHandle.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+        } catch (e) {}
+      }
+
+      function loadImg(dataUrl) {
+        return new Promise(function (resolve, reject) {
+          const im = new Image();
+          im.onload = function () { resolve(im); };
+          im.onerror = reject;
+          im.src = dataUrl;
+        });
+      }
+
+      async function preloadLibraryImages() {
+        for (const rec of photoLibrary) {
+          if (!imgCache.has(rec.id)) {
+            try { imgCache.set(rec.id, await loadImg(rec.dataUrl)); } catch (e) {}
+          }
+        }
+      }
+
+      function compressFileToJpeg(file, maxDim) {
+        return new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onerror = reject;
+          reader.onload = function () {
+            const im = new Image();
+            im.onerror = reject;
+            im.onload = function () {
+              const scale = Math.min(1, maxDim / Math.max(im.width, im.height));
+              const w = Math.max(1, Math.round(im.width * scale));
+              const h = Math.max(1, Math.round(im.height * scale));
+              const c = document.createElement('canvas');
+              c.width = w;
+              c.height = h;
+              c.getContext('2d').drawImage(im, 0, 0, w, h);
+              const dataUrl = c.toDataURL('image/jpeg', 0.86);
+              loadImg(dataUrl).then(function (img) { resolve({ dataUrl, img }); }).catch(reject);
+            };
+            im.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function handleUploadFiles(fileList) {
+        const files = Array.from(fileList || []).filter(function (f) { return f && f.type && f.type.startsWith('image/'); });
+        if (!files.length) return;
+        let added = 0;
+        for (const file of files) {
+          try {
+            const { dataUrl, img } = await compressFileToJpeg(file, 1400);
+            const id = 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+            const rec = { id, dataUrl, createdAt: Date.now() + added };
+            photoLibrary.unshift(rec);
+            imgCache.set(id, img);
+            dbSavePhoto(rec);
+            added++;
+          } catch (e) {
+            console.error('Upload error:', e);
+          }
+        }
+        if (added > 0) {
+          const noneAssigned = state.slidePhotoIds.every(function (pid) { return !pid || !imgCache.has(pid); });
+          if (noneAssigned) assignRandomAll(false);
+          renderPhotoGrid();
+          renderPreview();
+          showToast('사진 ' + added + '장이 보관함에 추가되었습니다.');
+        } else {
+          showToast('이미지를 불러오지 못했습니다.', true);
+        }
+      }
+
+      function assignRandomAll(toast) {
+        if (!photoLibrary.length) {
+          if (toast) showToast('먼저 사진 보관함에 사진을 추가해 주세요.', true);
+          return;
+        }
+        const pool = photoLibrary.slice();
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = pool[i];
+          pool[i] = pool[j];
+          pool[j] = tmp;
+        }
+        for (let s = 0; s < 5; s++) {
+          state.slidePhotoIds[s] = pool[s % pool.length].id;
+        }
+        saveState();
+        renderPhotoGrid();
+        renderPreview();
+        if (toast) showToast('보관함에서 랜덤 5장이 자동 배정되었습니다.');
+      }
+
+      function swapCurrentPhoto() {
+        if (!photoLibrary.length) {
+          showToast('먼저 사진 보관함에 사진을 추가해 주세요.', true);
+          return;
+        }
+        const currentId = state.slidePhotoIds[state.activeSlide];
+        const candidates = photoLibrary.length > 1
+          ? photoLibrary.filter(function (p) { return p.id !== currentId; })
+          : photoLibrary;
+        const pick = candidates[Math.floor(Math.random() * candidates.length)];
+        state.slidePhotoIds[state.activeSlide] = pick.id;
+        saveState();
+        renderPhotoGrid();
+        renderPreview();
+        showToast('0' + (state.activeSlide + 1) + '번 장 사진이 교체되었습니다.');
+      }
+
+      // ============================================================
+      // 4. SHARED SINGLE NATIVE 1080x1350 CANVAS RENDERER
+      //    drawSlide(ctx, slideIndex) used for BOTH preview & exports
+      // ============================================================
+      const grainTile = (function () {
+        const c = document.createElement('canvas');
+        c.width = 180;
+        c.height = 180;
+        const g = c.getContext('2d');
+        const imgData = g.createImageData(180, 180);
+        let seed = 4219;
+        for (let i = 0; i < imgData.data.length; i += 4) {
+          seed = (seed * 16807) % 2147483647;
+          const v = seed & 255;
+          imgData.data[i] = v;
+          imgData.data[i + 1] = v;
+          imgData.data[i + 2] = v;
+          imgData.data[i + 3] = 255;
+        }
+        g.putImageData(imgData, 0, 0);
+        return c;
+      })();
+
+      function drawMoodyFallback(ctx, W, H, slideIndex) {
+        const palettes = [
+          ['#2c303a', '#171920', '#0a0b0e'],
+          ['#322923', '#191412', '#0b0908'],
+          ['#202b28', '#121817', '#090c0b'],
+          ['#2c2433', '#17131b', '#0a080d'],
+          ['#232832', '#13161c', '#090b0f']
+        ];
+        const p = palettes[slideIndex % palettes.length];
+        const rad = ctx.createRadialGradient(W * 0.34, H * 0.20, 60, W * 0.5, H * 0.52, H * 0.9);
+        rad.addColorStop(0, p[0]);
+        rad.addColorStop(0.55, p[1]);
+        rad.addColorStop(1, p[2]);
+        ctx.fillStyle = rad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Soft film light leak feel
+        const leak = ctx.createLinearGradient(0, 0, W * 0.85, H * 0.65);
+        leak.addColorStop(0, 'rgba(255, 248, 232, 0.09)');
+        leak.addColorStop(0.45, 'rgba(255, 248, 232, 0.02)');
+        leak.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = leak;
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      function drawBackgroundPhoto(ctx, W, H, slideIndex) {
+        const t = state.tone;
+        const preset = TONE_PRESETS.find(function (p) { return p.id === t.preset; }) || TONE_PRESETS[0];
+        const pid = state.slidePhotoIds[slideIndex];
+        const img = pid ? imgCache.get(pid) : null;
+
+        ctx.save();
+        if (img) {
+          const supportsFilter = typeof ctx.filter === 'string';
+          if (supportsFilter) {
+            ctx.filter = 'saturate(' + t.sat + '%) contrast(' + t.con + '%)';
+          }
+          // 4:5 center crop (cover)
+          const ir = img.width / img.height;
+          const cr = W / H;
+          let dw, dh;
+          if (ir > cr) {
+            dh = H;
+            dw = dh * ir;
+          } else {
+            dw = W;
+            dh = dw / ir;
+          }
+          ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          if (supportsFilter) ctx.filter = 'none';
+        } else {
+          drawMoodyFallback(ctx, W, H, slideIndex);
+        }
+        ctx.restore();
+
+        if (preset.tint) {
+          ctx.fillStyle = preset.tint;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Balanced dim overlay
+        const baseDim = t.dim / 100;
+        const dimAlpha = slideIndex === 0 ? baseDim : Math.min(0.86, baseDim + 0.08);
+        ctx.fillStyle = 'rgba(8, 9, 12, ' + dimAlpha + ')';
+        ctx.fillRect(0, 0, W, H);
+
+        // Readability top & bottom gradient
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, 'rgba(0,0,0,0.42)');
+        g.addColorStop(0.22, 'rgba(0,0,0,0.0)');
+        g.addColorStop(0.76, 'rgba(0,0,0,0.0)');
+        g.addColorStop(1, 'rgba(0,0,0,0.52)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle vignette
+        if (t.vig > 0) {
+          const v = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, H * 0.72);
+          v.addColorStop(0, 'rgba(0,0,0,0)');
+          v.addColorStop(1, 'rgba(0,0,0,' + ((t.vig / 100) * 0.8) + ')');
+          ctx.fillStyle = v;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Film grain
+        if (t.grain > 0) {
+          ctx.save();
+          ctx.globalAlpha = (t.grain / 100) * 0.22;
+          const pat = ctx.createPattern(grainTile, 'repeat');
+          if (pat) {
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, W, H);
+          }
+          ctx.restore();
+        }
+      }
+
+      // Character/space-aware Korean line wrapper (prevents horizontal overflow)
+      function wrapKoreanText(ctx, text, maxWidth) {
+        const paragraphs = String(text || '').split('\n');
+        const lines = [];
+        for (let p = 0; p < paragraphs.length; p++) {
+          const para = paragraphs[p].trim();
+          if (!para) {
+            lines.push('');
+            continue;
+          }
+          const words = para.split(/\s+/);
+          let cur = '';
+          for (let w = 0; w < words.length; w++) {
+            const word = words[w];
+            const candidate = cur ? cur + ' ' + word : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+              cur = candidate;
+            } else {
+              if (cur) lines.push(cur);
+              if (ctx.measureText(word).width > maxWidth) {
+                let chunk = '';
+                for (let c = 0; c < word.length; c++) {
+                  const ch = word[c];
+                  if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                    lines.push(chunk);
+                    chunk = ch;
+                  } else {
+                    chunk += ch;
+                  }
+                }
+                cur = chunk;
+              } else {
+                cur = word;
+              }
+            }
+          }
+          if (cur) lines.push(cur);
+        }
+        return lines;
+      }
+
+      // Single source of truth for ALL 5 slides (1080 x 1350 native)
+      function drawSlide(ctx, slideIndex) {
+        const W = 1080;
+        const H = 1350;
+        const st = state.style;
+        const content = state.content;
+        const fileNo = (content.fileNo || '001').trim() || '001';
+        const category = ((content.category || 'PSYCHOLOGY').trim() || 'PSYCHOLOGY').toUpperCase();
+        const slide = content.slides[slideIndex] || {};
+
+        const uiFont = '"Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif';
+        const monoFont = 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+
+        // 1. Background Photo + Automated Tone
+        ctx.clearRect(0, 0, W, H);
+        drawBackgroundPhoto(ctx, W, H, slideIndex);
+
+        // 2. UNIFIED HEADER ON ALL 5 SLIDES (y = 74)
+        //    Left: MINOR.MANUAL // 001 (x = 68)
+        //    Right: PSYCHOLOGY 1/5 .. 5/5 (x = 1012, textAlign = 'right')
+        ctx.save();
+        ctx.font = '700 24px ' + monoFont;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 8;
+
+        ctx.textAlign = 'left';
+        ctx.fillText('MINOR.MANUAL // ' + fileNo, 68, 74);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(category + ' ' + (slideIndex + 1) + '/5', 1012, 74);
+        ctx.restore();
+
+        // 3. UNIFIED FOOTER ON ALL 5 SLIDES (Bottom-Center ONLY, Bottom-Right COMPLETELY EMPTY)
+        ctx.save();
+        ctx.font = '600 24px ' + monoFont;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = 8;
+        ctx.fillText('@minor.manual', 540, 1288);
+        ctx.restore();
+
+        // 4. SLIDE-SPECIFIC CONTENT
+        if (slideIndex === 0) {
+          // --------------------------------------------------------
+          // SLIDE 1: COVER (Raw candid photo + expressive Korean title)
+          // --------------------------------------------------------
+          const fMeta = COVER_FONTS.find(function (f) { return f.id === st.coverFont; }) || COVER_FONTS[0];
+          const tSize = st.coverTitleSize;
+          const sSize = st.coverSubSize;
+          const padX = 80;
+          const maxW = W - padX * 2;
+          const lineH = Math.round(tSize * 1.16);
+
+          ctx.font = fMeta.weight + ' ' + tSize + 'px ' + fMeta.stack;
+          const titleLines = wrapKoreanText(ctx, slide.title || '', maxW);
+
+          ctx.font = '600 ' + sSize + 'px ' + uiFont;
+          const subLines = slide.subtitle ? wrapKoreanText(ctx, slide.subtitle, maxW - 30) : [];
+          const subLineH = Math.round(sSize * 1.44);
+
+          const titleBlockH = titleLines.length * lineH;
+          const subGap = subLines.length ? 30 : 0;
+          const totalH = titleBlockH + subGap + subLines.length * subLineH;
+
+          let startY = Math.round((H - totalH) / 2);
+          if (st.coverPos === 'top') startY = 230;
+          else if (st.coverPos === 'bottom') startY = H - 220 - totalH;
+          startY += st.coverYOffset;
+
+          const isDarkInk = st.coverColor.toLowerCase() === '#141414';
+
+          ctx.save();
+          ctx.font = fMeta.weight + ' ' + tSize + 'px ' + fMeta.stack;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+
+          if (st.coverShadow) {
+            ctx.shadowColor = isDarkInk ? 'rgba(255,255,255,0.45)' : 'rgba(0,0,0,0.78)';
+            ctx.shadowBlur = 22;
+            ctx.shadowOffsetY = 6;
+          }
+
+          for (let i = 0; i < titleLines.length; i++) {
+            const ly = startY + i * lineH;
+            if (st.coverOutline) {
+              ctx.lineJoin = 'round';
+              ctx.lineWidth = Math.max(5, Math.round(tSize * 0.08));
+              ctx.strokeStyle = isDarkInk ? 'rgba(255,255,255,0.9)' : 'rgba(10,10,12,0.88)';
+              ctx.strokeText(titleLines[i], W / 2, ly);
+            }
+            ctx.fillStyle = st.coverColor;
+            ctx.fillText(titleLines[i], W / 2, ly);
+          }
+          ctx.restore();
+
+          if (subLines.length) {
+            ctx.save();
+            ctx.font = '600 ' + sSize + 'px ' + uiFont;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = st.coverSubColor;
+            if (st.coverShadow) {
+              ctx.shadowColor = 'rgba(0,0,0,0.82)';
+              ctx.shadowBlur = 12;
+            }
+            const sy0 = startY + titleBlockH + subGap;
+            for (let i = 0; i < subLines.length; i++) {
+              ctx.fillText(subLines[i], W / 2, sy0 + i * subLineH);
+            }
+            ctx.restore();
+          }
+          return;
+        }
+
+        // --------------------------------------------------------
+        // SLIDES 2–5: mag.tuff Editorial Magazine Layout
+        // --------------------------------------------------------
+        const padX = 88;
+        const maxW = W - padX * 2;
+        let curY = (slideIndex === 4 ? 198 : 240) + st.bodyYOffset;
+
+        // Crisp White Highlight Box Heading
+        if (slide.heading) {
+          const hSize = st.bodyHeadSize;
+          ctx.save();
+          ctx.font = '900 ' + hSize + 'px ' + uiFont;
+          const hLines = wrapKoreanText(ctx, slide.heading, maxW - 56);
+          let maxLineW = 120;
+          for (let i = 0; i < hLines.length; i++) {
+            maxLineW = Math.max(maxLineW, ctx.measureText(hLines[i]).width);
+          }
+          const boxW = Math.min(maxW, maxLineW + 64);
+          const hLH = Math.round(hSize * 1.28);
+          const boxH = hLines.length * hLH + 32;
+          const boxX = (W - boxW) / 2;
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(boxX, curY, boxW, boxH);
+
+          ctx.fillStyle = '#141414';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          for (let i = 0; i < hLines.length; i++) {
+            ctx.fillText(hLines[i], W / 2, curY + 17 + i * hLH);
+          }
+          ctx.restore();
+          curY += boxH + 26;
+        }
+
+        // Subtle 1-line lead/caption beneath heading
+        if (slide.lead) {
+          ctx.save();
+          ctx.font = '500 28px ' + uiFont;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0,0,0,0.6)';
+          ctx.shadowBlur = 10;
+          const leadLines = wrapKoreanText(ctx, slide.lead, maxW - 20);
+          for (let i = 0; i < leadLines.length; i++) {
+            ctx.fillText(leadLines[i], W / 2, curY);
+            curY += 40;
+          }
+          ctx.restore();
+          curY += 54;
+        } else {
+          curY += 48;
+        }
+
+        // Numbered Editorial Points (1., 2., 3.)
+        const points = Array.isArray(slide.points) ? slide.points : [];
+        const iSize = st.bodyItemSize;
+        const dSize = st.bodyDescSize;
+        const iLH = Math.round(iSize * 1.4);
+        const dLH = Math.round(dSize * 1.46);
+        const stopY = slideIndex === 4 ? 950 : 1140;
+
+        for (let i = 0; i < points.length; i++) {
+          if (curY > stopY) break;
+          const pt = points[i] || {};
+          ctx.save();
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0,0,0,0.65)';
+          ctx.shadowBlur = 10;
+
+          ctx.font = '800 ' + iSize + 'px ' + uiFont;
+          ctx.fillStyle = '#FFFFFF';
+          const tLines = wrapKoreanText(ctx, (i + 1) + '. ' + (pt.title || ''), maxW);
+          for (let j = 0; j < tLines.length; j++) {
+            ctx.fillText(tLines[j], padX, curY);
+            curY += iLH;
+          }
+
+          if (pt.desc && pt.desc.trim()) {
+            curY += 8;
+            ctx.font = '400 ' + dSize + 'px ' + uiFont;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+            const dLines = wrapKoreanText(ctx, '· ' + pt.desc.trim(), maxW - 36);
+            for (let j = 0; j < dLines.length; j++) {
+              ctx.fillText(dLines[j], padX + 36, curY);
+              curY += dLH;
+            }
+          }
+          ctx.restore();
+          curY += 46;
+        }
+
+        // --------------------------------------------------------
+        // SLIDE 5 ONLY: Understated Save Prompt + BASIS · NOTE Credibility Block
+        // --------------------------------------------------------
+        if (slideIndex === 4) {
+          if (slide.savePrompt && slide.savePrompt.trim()) {
+            ctx.save();
+            ctx.font = '600 24px ' + uiFont;
+            ctx.fillStyle = 'rgba(212, 255, 61, 0.90)';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.shadowColor = 'rgba(0,0,0,0.6)';
+            ctx.shadowBlur = 8;
+            ctx.fillText(slide.savePrompt.trim(), padX, Math.min(curY + 8, 965));
+            ctx.restore();
+          }
+
+          // Credibility Block anchored cleanly above @minor.manual footer (y = 1288)
+          const noteY = 1044;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(padX, noteY);
+          ctx.lineTo(W - padX, noteY);
+          ctx.stroke();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.shadowColor = 'rgba(0,0,0,0.5)';
+          ctx.shadowBlur = 6;
+
+          ctx.font = '700 18px ' + monoFont;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+          ctx.fillText('BASIS · NOTE', padX, noteY + 20);
+
+          let textY = noteY + 50;
+          if (slide.refTags && slide.refTags.trim()) {
+            ctx.font = '600 20px ' + monoFont;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.80)';
+            const tagLines = wrapKoreanText(ctx, slide.refTags.trim(), maxW);
+            for (let i = 0; i < Math.min(tagLines.length, 2); i++) {
+              ctx.fillText(tagLines[i], padX, textY);
+              textY += 30;
+            }
+            textY += 8;
+          }
+
+          if (slide.trustNote && slide.trustNote.trim()) {
+            ctx.font = '400 20px ' + uiFont;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.62)';
+            const nLines = wrapKoreanText(ctx, slide.trustNote.trim(), maxW);
+            for (let i = 0; i < Math.min(nLines.length, 3); i++) {
+              ctx.fillText(nLines[i], padX, textY);
+              textY += 30;
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      function renderPreview() {
+        const canvas = document.getElementById('previewCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        drawSlide(ctx, state.activeSlide);
+      }
+
+      // ============================================================
+      // 5. PURE-JS CRC32 + STORE UNCOMPRESSED ZIP EXPORTER
+      // ============================================================
+      const CRC_TABLE = (function () {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) {
+          c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        }
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      function buildZipBlob(files) {
+        const enc = new TextEncoder();
+        const locals = [];
+        const centrals = [];
+        let offset = 0;
+
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          const name = enc.encode(f.name);
+          const data = f.data;
+          const crc = crc32(data);
+
+          const lh = new Uint8Array(30 + name.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true); // STORE (uncompressed)
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, data.length, true);
+          lv.setUint32(22, data.length, true);
+          lv.setUint16(26, name.length, true);
+          lh.set(name, 30);
+          locals.push(lh, data);
+
+          const ch = new Uint8Array(46 + name.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, data.length, true);
+          cv.setUint32(24, data.length, true);
+          cv.setUint16(28, name.length, true);
+          cv.setUint32(42, offset, true);
+          ch.set(name, 46);
+          centrals.push(ch);
+
+          offset += lh.length + data.length;
+        }
+
+        const cSize = centrals.reduce(function (a, b) { return a + b.length; }, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, cSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob(locals.concat(centrals, [eocd]), { type: 'application/zip' });
+      }
+
+      function dataUrlToBytes(url) {
+        const b64 = url.split(',')[1];
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      async function exportCurrentPng() {
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          const off = document.createElement('canvas');
+          off.width = 1080;
+          off.height = 1350;
+          drawSlide(off.getContext('2d'), state.activeSlide);
+          const fileNo = (state.content.fileNo || '001').trim() || '001';
+          const num = '0' + (state.activeSlide + 1);
+          const filename = 'minor_manual_' + fileNo + '_' + num + '.png';
+          const a = document.createElement('a');
+          a.href = off.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast(filename + ' 저장 완료');
+        } catch (e) {
+          showToast('PNG 저장 중 오류가 발생했습니다.', true);
+        }
+      }
+
+      async function exportAllZip() {
+        const btns = [document.getElementById('btnExportZipTop'), document.getElementById('btnExportZip')];
+        btns.forEach(function (b) { if (b) b.disabled = true; });
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          const fileNo = (state.content.fileNo || '001').trim() || '001';
+          const off = document.createElement('canvas');
+          off.width = 1080;
+          off.height = 1350;
+          const ctx = off.getContext('2d');
+          const files = [];
+          for (let i = 0; i < 5; i++) {
+            showToast('고화질 이미지 생성 중... (' + (i + 1) + '/5)');
+            drawSlide(ctx, i);
+            files.push({
+              name: 'minor_manual_' + fileNo + '_0' + (i + 1) + '.png',
+              data: dataUrlToBytes(off.toDataURL('image/png'))
+            });
+            await new Promise(function (r) { setTimeout(r, 18); });
+          }
+          const zipName = 'minor_manual_cards_' + fileNo + '.zip';
+          const blob = buildZipBlob(files);
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = zipName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          showToast(zipName + ' 저장 완료!');
+        } catch (e) {
+          console.error(e);
+          showToast('ZIP 생성 중 오류가 발생했습니다.', true);
+        } finally {
+          btns.forEach(function (b) { if (b) b.disabled = false; });
+        }
+      }
+
+      // ============================================================
+      // 6. UI RENDERERS
+      // ============================================================
+      function updateHeaderBadge() {
+        const fno = (state.content.fileNo || '001').trim() || '001';
+        const cat = ((state.content.category || 'PSYCHOLOGY').trim() || 'PSYCHOLOGY').toUpperCase();
+        document.getElementById('headerPreviewBadge').textContent = fno + ' · ' + cat;
+      }
+
+      function selectSlide(idx) {
+        state.activeSlide = idx;
+        saveState();
+        renderSlideBars();
+        renderSlideEditor();
+        renderPhotoGrid();
+        renderPreview();
+      }
+
+      function renderSlideBars() {
+        const bar = document.getElementById('slideBar');
+        bar.innerHTML = SLIDE_LABELS.map(function (lbl, i) {
+          return '<button type="button" class="slide-tab ' + (i === state.activeSlide ? 'active' : '') + '" data-sidx="' + i + '">' + lbl + '</button>';
+        }).join('');
+        bar.querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () { selectSlide(Number(btn.dataset.sidx)); });
+        });
+
+        const mini = document.getElementById('miniSlideTabs');
+        mini.innerHTML = SLIDE_LABELS.map(function (lbl, i) {
+          return '<button type="button" class="mini-slide-btn ' + (i === state.activeSlide ? 'active' : '') + '" data-msidx="' + i + '">0' + (i + 1) + '</button>';
+        }).join('');
+        mini.querySelectorAll('button').forEach(function (btn) {
+          btn.addEventListener('click', function () { selectSlide(Number(btn.dataset.msidx)); });
+        });
+      }
+
+      function renderSlideEditor() {
+        const idx = state.activeSlide;
+        const slide = state.content.slides[idx] || {};
+        document.getElementById('editSlideBadge').textContent = SLIDE_LABELS[idx];
+
+        const wrap = document.getElementById('slideEditorFields');
+        if (idx === 0) {
+          wrap.innerHTML =
+            '<div>' +
+              '<label class="field-label">표지 제목 (줄바꿈 지원)</label>' +
+              '<textarea id="edCoverTitle" class="textarea" rows="3">' + escapeHtml(slide.title || '') + '</textarea>' +
+            '</div>' +
+            '<div>' +
+              '<label class="field-label">표지 부제</label>' +
+              '<input id="edCoverSub" class="input" type="text" value="' + escapeHtml(slide.subtitle || '') + '" />' +
+            '</div>';
+          wrap.querySelector('#edCoverTitle').addEventListener('input', function (e) { slide.title = e.target.value; saveState(); renderPreview(); });
+          wrap.querySelector('#edCoverSub').addEventListener('input', function (e) { slide.subtitle = e.target.value; saveState(); renderPreview(); });
+          return;
+        }
+
+        const pts = Array.isArray(slide.points) ? slide.points : [];
+        let html =
+          '<div>' +
+            '<label class="field-label">화이트 박스 소제목</label>' +
+            '<input id="edHeading" class="input" type="text" value="' + escapeHtml(slide.heading || '') + '" />' +
+          '</div>' +
+          '<div>' +
+            '<label class="field-label">보조 리드 한 줄 (제목 아래)</label>' +
+            '<input id="edLead" class="input" type="text" value="' + escapeHtml(slide.lead || '') + '" />' +
+          '</div>' +
+          '<div class="box-head" style="margin-top:2px;">' +
+            '<span class="field-label" style="margin:0;">번호 항목 (' + pts.length + ')</span>' +
+            '<button type="button" id="btnAddPt" class="btn btn-sm">+ 항목 추가</button>' +
+          '</div>' +
+          pts.map(function (pt, i) {
+            return (
+              '<div class="item-card">' +
+                '<div class="item-card-head">' +
+                  '<span>POINT 0' + (i + 1) + '</span>' +
+                  '<button type="button" class="btn btn-ghost-danger btn-sm" data-rm-pt="' + i + '" style="padding:2px 7px;font-size:10px;">삭제</button>' +
+                '</div>' +
+                '<input class="input" data-pt-i="' + i + '" data-pt-k="title" type="text" value="' + escapeHtml(pt.title || '') + '" placeholder="항목 제목" />' +
+                '<input class="input" data-pt-i="' + i + '" data-pt-k="desc" type="text" value="' + escapeHtml(pt.desc || '') + '" placeholder="보조 설명 (선택)" />' +
+              '</div>'
+            );
+          }).join('');
+
+        if (idx === 4) {
+          html +=
+            '<div style="border-top:1px dashed var(--border-strong);padding-top:10px;display:flex;flex-direction:column;gap:8px;">' +
+              '<span class="badge-pill" style="align-self:flex-start;">05 마무리 전용 · 신뢰성 노트</span>' +
+              '<div>' +
+                '<label class="field-label">저장/댓글 유도 한 줄 (선택)</label>' +
+                '<input id="edSavePrompt" class="input" type="text" value="' + escapeHtml(slide.savePrompt || '') + '" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">BASIS · NOTE 개념 태그 (refTags)</label>' +
+                '<input id="edRefTags" class="input mono" type="text" value="' + escapeHtml(slide.refTags || '') + '" placeholder="Prefrontal Fatigue · Loss Aversion · Rosy Retrospection" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="field-label">신뢰성 고지 문구 (trustNote)</label>' +
+                '<textarea id="edTrustNote" class="textarea" rows="3">' + escapeHtml(slide.trustNote || '') + '</textarea>' +
+              '</div>' +
+            '</div>';
+        }
+
+        wrap.innerHTML = html;
+
+        wrap.querySelector('#edHeading').addEventListener('input', function (e) { slide.heading = e.target.value; saveState(); renderPreview(); });
+        wrap.querySelector('#edLead').addEventListener('input', function (e) { slide.lead = e.target.value; saveState(); renderPreview(); });
+        wrap.querySelectorAll('[data-pt-i]').forEach(function (inp) {
+          inp.addEventListener('input', function (e) {
+            slide.points[Number(e.target.dataset.ptI)][e.target.dataset.ptK] = e.target.value;
+            saveState();
+            renderPreview();
+          });
+        });
+        wrap.querySelector('#btnAddPt').addEventListener('click', function () {
+          if (!Array.isArray(slide.points)) slide.points = [];
+          slide.points.push({ title: '새 포인트 제목', desc: '' });
+          saveState();
+          renderSlideEditor();
+          renderPreview();
+        });
+        wrap.querySelectorAll('[data-rm-pt]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            slide.points.splice(Number(b.dataset.rmPt), 1);
+            saveState();
+            renderSlideEditor();
+            renderPreview();
+          });
+        });
+
+        if (idx === 4) {
+          wrap.querySelector('#edSavePrompt').addEventListener('input', function (e) { slide.savePrompt = e.target.value; saveState(); renderPreview(); });
+          wrap.querySelector('#edRefTags').addEventListener('input', function (e) { slide.refTags = e.target.value; saveState(); renderPreview(); });
+          wrap.querySelector('#edTrustNote').addEventListener('input', function (e) { slide.trustNote = e.target.value; saveState(); renderPreview(); });
+        }
+      }
+
+      function renderStyleControls() {
+        const st = state.style;
+        const cfGrid = document.getElementById('coverFontGrid');
+        cfGrid.innerHTML = COVER_FONTS.map(function (f) {
+          return '<button type="button" class="chip-btn ' + (st.coverFont === f.id ? 'active' : '') + '" data-cf="' + f.id + '" style="font-family:' + escapeHtml(f.stack) + ';">' + f.label + '</button>';
+        }).join('');
+        cfGrid.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            st.coverFont = b.dataset.cf;
+            saveState();
+            renderStyleControls();
+            renderPreview();
+          });
+        });
+
+        const sw = document.getElementById('coverSwatches');
+        sw.innerHTML = COVER_SWATCHES.map(function (c) {
+          return '<button type="button" class="swatch ' + (st.coverColor.toUpperCase() === c.hex.toUpperCase() ? 'active' : '') + '" style="background:' + c.hex + ';" title="' + c.name + '" data-hex="' + c.hex + '"></button>';
+        }).join('');
+        sw.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            st.coverColor = b.dataset.hex;
+            document.getElementById('coverColorPicker').value = st.coverColor;
+            saveState();
+            renderStyleControls();
+            renderPreview();
+          });
+        });
+
+        document.getElementById('coverColorPicker').value = st.coverColor;
+        document.getElementById('coverSubColorPicker').value = st.coverSubColor;
+        document.getElementById('coverSubColorHex').textContent = st.coverSubColor.toUpperCase();
+
+        const posG = document.getElementById('coverPosGrid');
+        posG.innerHTML = [['top', '상단'], ['center', '중앙'], ['bottom', '하단']].map(function (pair) {
+          return '<button type="button" class="chip-btn ' + (st.coverPos === pair[0] ? 'active' : '') + '" data-pos="' + pair[0] + '">' + pair[1] + '</button>';
+        }).join('');
+        posG.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () { st.coverPos = b.dataset.pos; saveState(); renderStyleControls(); renderPreview(); });
+        });
+
+        document.getElementById('rngCoverTitleSize').value = st.coverTitleSize;
+        document.getElementById('valCoverTitleSize').textContent = st.coverTitleSize + 'px';
+        document.getElementById('rngCoverSubSize').value = st.coverSubSize;
+        document.getElementById('valCoverSubSize').textContent = st.coverSubSize + 'px';
+        document.getElementById('rngCoverYOffset').value = st.coverYOffset;
+        document.getElementById('valCoverYOffset').textContent = st.coverYOffset + 'px';
+        document.getElementById('chkCoverShadow').checked = Boolean(st.coverShadow);
+        document.getElementById('chkCoverOutline').checked = Boolean(st.coverOutline);
+
+        document.getElementById('rngBodyHeadSize').value = st.bodyHeadSize;
+        document.getElementById('valBodyHeadSize').textContent = st.bodyHeadSize + 'px';
+        document.getElementById('rngBodyItemSize').value = st.bodyItemSize;
+        document.getElementById('valBodyItemSize').textContent = st.bodyItemSize + 'px';
+        document.getElementById('rngBodyDescSize').value = st.bodyDescSize;
+        document.getElementById('valBodyDescSize').textContent = st.bodyDescSize + 'px';
+        document.getElementById('rngBodyYOffset').value = st.bodyYOffset;
+        document.getElementById('valBodyYOffset').textContent = st.bodyYOffset + 'px';
+      }
+
+      function renderToneControls() {
+        const g = document.getElementById('tonePresetGrid');
+        g.innerHTML = TONE_PRESETS.map(function (p) {
+          return '<button type="button" class="chip-btn accent-active ' + (state.tone.preset === p.id ? 'active' : '') + '" data-tp="' + p.id + '">' + p.name + '</button>';
+        }).join('');
+        g.querySelectorAll('button').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const p = TONE_PRESETS.find(function (x) { return x.id === b.dataset.tp; });
+            if (!p) return;
+            state.tone = { preset: p.id, dim: p.dim, sat: p.sat, con: p.con, grain: p.grain, vig: p.vig };
+            saveState();
+            renderToneControls();
+            renderPreview();
+          });
+        });
+
+        document.getElementById('rngToneDim').value = state.tone.dim;
+        document.getElementById('valToneDim').textContent = state.tone.dim + '%';
+        document.getElementById('rngToneSat').value = state.tone.sat;
+        document.getElementById('valToneSat').textContent = state.tone.sat + '%';
+        document.getElementById('rngToneCon').value = state.tone.con;
+        document.getElementById('valToneCon').textContent = state.tone.con + '%';
+        document.getElementById('rngToneGrain').value = state.tone.grain;
+        document.getElementById('valToneGrain').textContent = state.tone.grain + '%';
+      }
+
+      function renderPhotoGrid() {
+        document.getElementById('poolCount').textContent = '(' + photoLibrary.length + ')';
+        const grid = document.getElementById('thumbGrid');
+        if (!photoLibrary.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;padding:18px 8px;text-align:center;font-size:11.5px;color:var(--muted);">보관함이 비어 있습니다. 일상 사진을 추가하면 5장에 자동으로 배치됩니다.</div>';
+          return;
+        }
+        const curPid = state.slidePhotoIds[state.activeSlide];
+        grid.innerHTML = photoLibrary.map(function (rec) {
+          const used = [];
+          state.slidePhotoIds.forEach(function (pid, sIdx) { if (pid === rec.id) used.push(sIdx + 1); });
+          return (
+            '<div class="thumb-item ' + (rec.id === curPid ? 'active' : '') + '" data-pid="' + rec.id + '" title="클릭하여 0' + (state.activeSlide + 1) + '번 장에 적용">' +
+              '<img src="' + rec.dataUrl + '" alt="보관함 사진" />' +
+              '<div class="thumb-badges">' + used.map(function (n) { return '<span class="thumb-badge">0' + n + '</span>'; }).join('') + '</div>' +
+              '<button type="button" class="thumb-del" data-del="' + rec.id + '" title="삭제">×</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        grid.querySelectorAll('.thumb-item').forEach(function (el) {
+          el.addEventListener('click', function (e) {
+            if (e.target.closest('[data-del]')) return;
+            state.slidePhotoIds[state.activeSlide] = el.dataset.pid;
+            saveState();
+            renderPhotoGrid();
+            renderPreview();
+            showToast('0' + (state.activeSlide + 1) + '번 장 사진이 교체되었습니다.');
+          });
+        });
+
+        grid.querySelectorAll('[data-del]').forEach(function (btn) {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const id = btn.dataset.del;
+            photoLibrary = photoLibrary.filter(function (p) { return p.id !== id; });
+            imgCache.delete(id);
+            dbRemovePhoto(id);
+            state.slidePhotoIds = state.slidePhotoIds.map(function (pid) { return pid === id ? null : pid; });
+            saveState();
+            renderPhotoGrid();
+            renderPreview();
+          });
+        });
+      }
+
+      // Robust JSON import (supports both new `points` schema and legacy `items` schema)
+      function importJsonText(raw) {
+        const errEl = document.getElementById('jsonError');
+        errEl.classList.remove('show');
+        try {
+          let cleaned = String(raw || '').trim();
+          cleaned = cleaned.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+          const first = cleaned.indexOf('{');
+          const last = cleaned.lastIndexOf('}');
+          if (first === -1 || last === -1 || last <= first) {
+            throw new Error('JSON 객체({ ... })를 찾을 수 없습니다.');
+          }
+          const parsed = JSON.parse(cleaned.slice(first, last + 1));
+          if (!parsed || !Array.isArray(parsed.slides) || parsed.slides.length !== 5) {
+            throw new Error('slides 배열에 정확히 5장의 데이터가 있어야 합니다.');
+          }
+
+          const def5 = getDefaultContent().slides[4];
+          const normalizedSlides = parsed.slides.map(function (s, i) {
+            if (i === 0) {
+              return { type: 'cover', title: s.title || '', subtitle: s.subtitle || '' };
+            }
+            const rawPts = Array.isArray(s.points) ? s.points : (Array.isArray(s.items) ? s.items : []);
+            const pts = rawPts.map(function (pt) {
+              return { title: pt.title || '', desc: pt.desc || '' };
+            });
+            const base = {
+              type: i === 4 ? 'closing' : 'body',
+              heading: s.heading || '',
+              lead: s.lead || s.topNote || '',
+              points: pts
+            };
+            if (i === 4) {
+              base.savePrompt = s.savePrompt || s.footerNote || def5.savePrompt;
+              base.refTags = s.refTags !== undefined ? s.refTags : def5.refTags;
+              base.trustNote = s.trustNote !== undefined ? s.trustNote : def5.trustNote;
+            }
+            return base;
+          });
+
+          state.content = {
+            fileNo: String(parsed.fileNo || state.content.fileNo || '001').trim(),
+            category: String(parsed.category || state.content.category || 'PSYCHOLOGY').trim().toUpperCase(),
+            slides: normalizedSlides,
+            caption: parsed.caption || ''
+          };
+          state.activeSlide = 0;
+
+          if (state.autoRandomOnJson && photoLibrary.length > 0) {
+            assignRandomAll(false);
+          }
+          saveState();
+          document.getElementById('inputFileNo').value = state.content.fileNo;
+          document.getElementById('inputCategory').value = state.content.category;
+          document.getElementById('captionInput').value = state.content.caption;
+          updateHeaderBadge();
+          renderSlideBars();
+          renderSlideEditor();
+          renderPhotoGrid();
+          renderPreview();
+          showToast('5장 JSON이 성공적으로 적용되었습니다!');
+        } catch (err) {
+          errEl.textContent = 'JSON 오류: ' + err.message;
+          errEl.classList.add('show');
+          showToast('JSON 형식을 다시 확인해 주세요.', true);
+        }
+      }
+
+      // ============================================================
+      // 7. STUDIO BOOTSTRAP
+      // ============================================================
+      function bootStudio() {
+        loadSavedState();
+
+        // Fill AI prompt preview
+        document.getElementById('promptPreview').textContent = getAllInOnePrompt();
+        document.getElementById('inputFileNo').value = state.content.fileNo || '001';
+        document.getElementById('inputCategory').value = (state.content.category || 'PSYCHOLOGY').toUpperCase();
+        document.getElementById('captionInput').value = state.content.caption || '';
+        document.getElementById('chkAutoRandom').checked = Boolean(state.autoRandomOnJson);
+        updateHeaderBadge();
+
+        // Sidebar tabs
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const t = btn.dataset.tab;
+            state.activeTab = t;
+            document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+            document.querySelectorAll('.tab-pane').forEach(function (p) { p.classList.toggle('active', p.id === 'pane-' + t); });
+          });
+        });
+
+        // Header metadata live binding
+        document.getElementById('inputFileNo').addEventListener('input', function (e) {
+          state.content.fileNo = e.target.value;
+          updateHeaderBadge();
+          saveState();
+          renderPreview();
+        });
+        document.getElementById('inputCategory').addEventListener('input', function (e) {
+          state.content.category = e.target.value.toUpperCase();
+          updateHeaderBadge();
+          saveState();
+          renderPreview();
+        });
+
+        // Caption
+        document.getElementById('captionInput').addEventListener('input', function (e) {
+          state.content.caption = e.target.value;
+          saveState();
+        });
+        const doCopyCaption = function () {
+          copyToClipboard(document.getElementById('captionInput').value);
+          showToast('인스타그램 캡션이 복사되었습니다.');
+        };
+        document.getElementById('btnCopyCaption').addEventListener('click', doCopyCaption);
+        document.getElementById('btnCopyCaptionExport').addEventListener('click', doCopyCaption);
+
+        // AI Prompt Copy
+        const doCopyPrompt = function () {
+          copyToClipboard(getAllInOnePrompt());
+          showToast('올인원 AI 프롬프트(JSON + 아이폰6 사진 5장) 복사 완료!');
+        };
+        document.getElementById('btnCopyPromptTop').addEventListener('click', doCopyPrompt);
+        document.getElementById('btnCopyPrompt').addEventListener('click', doCopyPrompt);
+
+        // Export PNG / ZIP
+        document.getElementById('btnExportOneTop').addEventListener('click', exportCurrentPng);
+        document.getElementById('btnExportOne').addEventListener('click', exportCurrentPng);
+        document.getElementById('btnExportZipTop').addEventListener('click', exportAllZip);
+        document.getElementById('btnExportZip').addEventListener('click', exportAllZip);
+
+        // JSON Import & Sample Reset
+        document.getElementById('chkAutoRandom').addEventListener('change', function (e) {
+          state.autoRandomOnJson = e.target.checked;
+          saveState();
+        });
+        document.getElementById('btnImportJson').addEventListener('click', function () {
+          importJsonText(document.getElementById('jsonInput').value);
+        });
+        document.getElementById('btnResetSample').addEventListener('click', function () {
+          state.content = getDefaultContent();
+          state.activeSlide = 0;
+          saveState();
+          document.getElementById('inputFileNo').value = state.content.fileNo;
+          document.getElementById('inputCategory').value = state.content.category;
+          document.getElementById('captionInput').value = state.content.caption;
+          updateHeaderBadge();
+          renderSlideBars();
+          renderSlideEditor();
+          renderPreview();
+          showToast('기본 샘플 원고로 복원되었습니다.');
+        });
+
+        // Prev / Next arrows
+        document.getElementById('btnPrevSlide').addEventListener('click', function () {
+          selectSlide((state.activeSlide + 4) % 5);
+        });
+        document.getElementById('btnNextSlide').addEventListener('click', function () {
+          selectSlide((state.activeSlide + 1) % 5);
+        });
+
+        // Style sliders
+        function bindRange(id, obj, key, fmtId, suffix) {
+          document.getElementById(id).addEventListener('input', function (e) {
+            const v = Number(e.target.value);
+            obj[key] = v;
+            if (fmtId) document.getElementById(fmtId).textContent = v + suffix;
+            saveState();
+            renderPreview();
+          });
+        }
+        bindRange('rngCoverTitleSize', state.style, 'coverTitleSize', 'valCoverTitleSize', 'px');
+        bindRange('rngCoverSubSize', state.style, 'coverSubSize', 'valCoverSubSize', 'px');
+        bindRange('rngCoverYOffset', state.style, 'coverYOffset', 'valCoverYOffset', 'px');
+        bindRange('rngBodyHeadSize', state.style, 'bodyHeadSize', 'valBodyHeadSize', 'px');
+        bindRange('rngBodyItemSize', state.style, 'bodyItemSize', 'valBodyItemSize', 'px');
+        bindRange('rngBodyDescSize', state.style, 'bodyDescSize', 'valBodyDescSize', 'px');
+        bindRange('rngBodyYOffset', state.style, 'bodyYOffset', 'valBodyYOffset', 'px');
+
+        document.getElementById('coverColorPicker').addEventListener('input', function (e) {
+          state.style.coverColor = e.target.value;
+          saveState();
+          renderStyleControls();
+          renderPreview();
+        });
+        document.getElementById('coverSubColorPicker').addEventListener('input', function (e) {
+          state.style.coverSubColor = e.target.value;
+          document.getElementById('coverSubColorHex').textContent = e.target.value.toUpperCase();
+          saveState();
+          renderPreview();
+        });
+        document.getElementById('chkCoverShadow').addEventListener('change', function (e) {
+          state.style.coverShadow = e.target.checked; saveState(); renderPreview();
+        });
+        document.getElementById('chkCoverOutline').addEventListener('change', function (e) {
+          state.style.coverOutline = e.target.checked; saveState(); renderPreview();
+        });
+
+        // Tone sliders
+        bindRange('rngToneDim', state.tone, 'dim', 'valToneDim', '%');
+        bindRange('rngToneSat', state.tone, 'sat', 'valToneSat', '%');
+        bindRange('rngToneCon', state.tone, 'con', 'valToneCon', '%');
+        bindRange('rngToneGrain', state.tone, 'grain', 'valToneGrain', '%');
+
+        // Photo Library upload & actions
+        const dz = document.getElementById('dropzone');
+        const fi = document.getElementById('photoFileInput');
+        dz.addEventListener('click', function () { fi.click(); });
+        dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('dragover'); });
+        dz.addEventListener('dragleave', function () { dz.classList.remove('dragover'); });
+        dz.addEventListener('drop', function (e) {
+          e.preventDefault();
+          dz.classList.remove('dragover');
+          handleUploadFiles(e.dataTransfer.files);
+        });
+        fi.addEventListener('change', function (e) { handleUploadFiles(e.target.files); fi.value = ''; });
+
+        document.getElementById('btnRandomAll').addEventListener('click', function () { assignRandomAll(true); });
+        document.getElementById('btnSwapCurrent').addEventListener('click', swapCurrentPhoto);
+
+        // Two-click clear all (no confirm())
+        let clearArmed = false;
+        let clearTimer = null;
+        const clearBtn = document.getElementById('btnClearAllPhotos');
+        clearBtn.addEventListener('click', function () {
+          if (!photoLibrary.length) { showToast('보관함이 이미 비어 있습니다.'); return; }
+          if (!clearArmed) {
+            clearArmed = true;
+            clearBtn.textContent = '한 번 더 클릭: 전체 삭제';
+            clearTimer = setTimeout(function () { clearArmed = false; clearBtn.textContent = '전체 비우기'; }, 3000);
+            return;
+          }
+          clearTimeout(clearTimer);
+          clearArmed = false;
+          clearBtn.textContent = '전체 비우기';
+          photoLibrary = [];
+          imgCache.clear();
+          dbClearAll();
+          state.slidePhotoIds = [null, null, null, null, null];
+          saveState();
+          renderPhotoGrid();
+          renderPreview();
+          showToast('보관함 사진을 모두 삭제했습니다.');
+        });
+
+        // Initial render
+        renderSlideBars();
+        renderSlideEditor();
+        renderStyleControls();
+        renderToneControls();
+        renderPhotoGrid();
+        renderPreview();
+
+        // Safe IndexedDB init
+        initPhotoDB();
+
+        // Re-render when Google Fonts finish loading
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(function () { renderPreview(); }).catch(function () {});
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
